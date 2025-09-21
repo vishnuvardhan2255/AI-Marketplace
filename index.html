@@ -1,0 +1,2351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered Marketplace Assistant</title>
+    <script src="https://cdn.jsdelivr.net/npm/i18next@23.7.6/i18next.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-50: #eff6ff;
+            --primary-100: #dbeafe;
+            --primary-200: #bfdbfe;
+            --primary-300: #93c5fd;
+            --primary-400: #60a5fa;
+            --primary-500: #3b82f6;
+            --primary-600: #2563eb;
+            --primary-700: #1d4ed8;
+            --primary-800: #1e40af;
+            --primary-900: #1e3a8a;
+            
+            --accent-50: #fff7ed;
+            --accent-100: #ffedd5;
+            --accent-200: #fed7aa;
+            --accent-300: #fdba74;
+            --accent-400: #fb923c;
+            --accent-500: #f97316;
+            --accent-600: #ea580c;
+            --accent-700: #c2410c;
+            --accent-800: #9a3412;
+            --accent-900: #7c2d12;
+            
+            --success-50: #ecfdf5;
+            --success-100: #d1fae5;
+            --success-200: #a7f3d0;
+            --success-300: #6ee7b7;
+            --success-400: #34d399;
+            --success-500: #10b981;
+            --success-600: #059669;
+            --success-700: #047857;
+            --success-800: #065f46;
+            --success-900: #064e3b;
+            
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+            --shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+            
+            --gradient-primary: linear-gradient(135deg, var(--primary-600) 0%, var(--primary-700) 100%);
+            --gradient-accent: linear-gradient(135deg, var(--accent-500) 0%, var(--accent-600) 100%);
+            --gradient-success: linear-gradient(135deg, var(--success-500) 0%, var(--success-600) 100%);
+            --gradient-hero: linear-gradient(135deg, var(--primary-600) 0%, var(--accent-500) 50%, var(--primary-700) 100%);
+            
+            --border-radius-sm: 0.375rem;
+            --border-radius: 0.5rem;
+            --border-radius-md: 0.75rem;
+            --border-radius-lg: 1rem;
+            --border-radius-xl: 1.5rem;
+            --border-radius-2xl: 2rem;
+            
+            --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-normal: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-slow: 500ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--gray-50) 0%, var(--primary-50) 100%);
+            color: var(--gray-900);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        /* Modern Navigation */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--gray-200);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            transition: all var(--transition-normal);
+        }
+
+        .navbar-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-link {
+            color: var(--gray-600);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: var(--border-radius);
+            transition: all var(--transition-fast);
+            position: relative;
+        }
+
+        .nav-link:hover {
+            color: var(--primary-600);
+            background: var(--primary-50);
+            transform: translateY(-1px);
+        }
+
+        .nav-link.active {
+            color: var(--primary-600);
+            background: var(--primary-100);
+        }
+
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 4px;
+            background: var(--primary-600);
+            border-radius: 50%;
+        }
+
+        /* Modern Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: var(--border-radius-md);
+            font-weight: 600;
+            font-size: 0.875rem;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left var(--transition-normal);
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: white;
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--gray-700);
+            border: 2px solid var(--gray-200);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary-300);
+            color: var(--primary-600);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-accent {
+            background: var(--gradient-accent);
+            color: white;
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-accent:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-success {
+            background: var(--gradient-success);
+            color: white;
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Modern Cards */
+        .card {
+            background: white;
+            border-radius: var(--border-radius-xl);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--gray-100);
+            transition: all var(--transition-normal);
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-xl);
+            border-color: var(--primary-200);
+        }
+
+        .card-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--gray-100);
+            background: var(--gray-50);
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        .card-footer {
+            padding: 1rem 1.5rem;
+            background: var(--gray-50);
+            border-top: 1px solid var(--gray-100);
+        }
+
+        /* Modern Forms */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--gray-700);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 2px solid var(--gray-200);
+            border-radius: var(--border-radius-md);
+            font-size: 0.875rem;
+            transition: all var(--transition-fast);
+            background: white;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-500);
+            box-shadow: 0 0 0 3px var(--primary-100);
+            transform: translateY(-1px);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 2px solid var(--gray-200);
+            border-radius: var(--border-radius-md);
+            font-size: 0.875rem;
+            background: white;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary-500);
+            box-shadow: 0 0 0 3px var(--primary-100);
+        }
+
+        /* Modern Grid */
+        .grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .grid-cols-1 { grid-template-columns: repeat(1, 1fr); }
+        .grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
+        .grid-cols-3 { grid-template-columns: repeat(3, 1fr); }
+        .grid-cols-4 { grid-template-columns: repeat(4, 1fr); }
+
+        @media (max-width: 768px) {
+            .grid-cols-2, .grid-cols-3, .grid-cols-4 {
+                grid-template-columns: 1fr;
+            }
+            .nav-links {
+                display: none;
+            }
+        }
+
+        /* Modern Hero Section */
+        .hero {
+            background: var(--gradient-hero);
+            color: white;
+            padding: 4rem 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="white" opacity="0.1"/><circle cx="75" cy="75" r="1" fill="white" opacity="0.1"/><circle cx="50" cy="10" r="0.5" fill="white" opacity="0.1"/><circle cx="10" cy="60" r="0.5" fill="white" opacity="0.1"/><circle cx="90" cy="40" r="0.5" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            opacity: 0.3;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            line-height: 1.1;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            .hero p {
+                font-size: 1.125rem;
+            }
+        }
+
+        /* Modern Stats */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 2rem;
+            border-radius: var(--border-radius-xl);
+            text-align: center;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--gray-100);
+            transition: all var(--transition-normal);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--primary-600);
+            display: block;
+        }
+
+        .stat-label {
+            color: var(--gray-600);
+            font-weight: 500;
+            margin-top: 0.5rem;
+        }
+
+        /* Modern Features */
+        .features {
+            padding: 4rem 0;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 2rem;
+            border-radius: var(--border-radius-xl);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--gray-100);
+            transition: all var(--transition-normal);
+            height: 100%;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-xl);
+            border-color: var(--primary-200);
+        }
+
+        .feature-icon {
+            width: 3rem;
+            height: 3rem;
+            background: var(--gradient-primary);
+            border-radius: var(--border-radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .feature-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            color: var(--gray-900);
+        }
+
+        .feature-description {
+            color: var(--gray-600);
+            line-height: 1.6;
+        }
+
+        /* Modern Language Selector */
+        .language-selector {
+            position: relative;
+            display: inline-block;
+        }
+
+        .language-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: var(--border-radius-md);
+            box-shadow: var(--shadow-lg);
+            min-width: 200px;
+            max-height: 300px;
+            overflow-y: auto;
+            z-index: 100;
+            display: none;
+        }
+
+        .language-dropdown.show {
+            display: block;
+            animation: fadeInUp 0.2s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .language-option {
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        .language-option:hover {
+            background: var(--primary-50);
+            color: var(--primary-600);
+        }
+
+        .language-option:last-child {
+            border-bottom: none;
+        }
+
+        /* Modern Voice Controls */
+        .voice-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin: 2rem 0;
+            padding: 1.5rem;
+            background: white;
+            border-radius: var(--border-radius-xl);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--gray-100);
+        }
+
+        .voice-btn {
+            width: 3rem;
+            height: 3rem;
+            border-radius: 50%;
+            border: none;
+            background: var(--gradient-accent);
+            color: white;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .voice-btn:hover {
+            transform: scale(1.1);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .voice-btn.listening {
+            animation: pulse 1.5s infinite;
+            background: var(--gradient-success);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .voice-status {
+            flex: 1;
+            font-weight: 500;
+            color: var(--gray-700);
+        }
+
+        /* Modern Chat Interface */
+        .chat-container {
+            background: white;
+            border-radius: var(--border-radius-xl);
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--gray-200);
+            height: 500px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            padding: 1rem 1.5rem;
+            background: var(--gradient-primary);
+            color: white;
+            font-weight: 600;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .chat-message {
+            max-width: 80%;
+            padding: 0.875rem 1.25rem;
+            border-radius: var(--border-radius-lg);
+            font-size: 0.875rem;
+            line-height: 1.5;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .chat-message.user {
+            align-self: flex-end;
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        .chat-message.bot {
+            align-self: flex-start;
+            background: var(--gray-100);
+            color: var(--gray-800);
+        }
+
+        .chat-input-container {
+            padding: 1rem;
+            border-top: 1px solid var(--gray-200);
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--border-radius-lg);
+            font-size: 0.875rem;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--primary-500);
+            box-shadow: 0 0 0 3px var(--primary-100);
+        }
+
+        .chat-send {
+            padding: 0.75rem 1.5rem;
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius-lg);
+            cursor: pointer;
+            font-weight: 600;
+            transition: all var(--transition-fast);
+        }
+
+        .chat-send:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        /* Modern Analytics */
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 1.5rem;
+            border-radius: var(--border-radius-xl);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--gray-100);
+        }
+
+        .chart-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--gray-900);
+        }
+
+        /* Modern Product Cards */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: var(--border-radius-xl);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--gray-100);
+            overflow: hidden;
+            transition: all var(--transition-normal);
+        }
+
+        .product-card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-2xl);
+            border-color: var(--primary-200);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 200px;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left var(--transition-slow);
+        }
+
+        .product-card:hover .product-image::before {
+            left: 100%;
+        }
+
+        .product-info {
+            padding: 1.5rem;
+        }
+
+        .product-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--gray-900);
+        }
+
+        .product-price {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--primary-600);
+            margin-bottom: 0.75rem;
+        }
+
+        .product-description {
+            color: var(--gray-600);
+            font-size: 0.875rem;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        /* Modern Loading States */
+        .loading {
+            display: inline-block;
+            width: 1.5rem;
+            height: 1.5rem;
+            border: 2px solid var(--gray-300);
+            border-radius: 50%;
+            border-top-color: var(--primary-600);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .skeleton {
+            background: linear-gradient(90deg, var(--gray-200) 25%, var(--gray-100) 50%, var(--gray-200) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        /* Modern Notifications */
+        .notification {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            background: white;
+            padding: 1rem 1.5rem;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-xl);
+            border-left: 4px solid var(--success-500);
+            z-index: 1000;
+            animation: slideInRight 0.3s ease-out;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .notification.error {
+            border-left-color: #ef4444;
+        }
+
+        .notification.warning {
+            border-left-color: var(--accent-500);
+        }
+
+        /* Utility Classes */
+        .hidden { display: none !important; }
+        .flex { display: flex; }
+        .items-center { align-items: center; }
+        .justify-center { justify-content: center; }
+        .justify-between { justify-content: space-between; }
+        .gap-1 { gap: 0.25rem; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-3 { gap: 0.75rem; }
+        .gap-4 { gap: 1rem; }
+        .gap-6 { gap: 1.5rem; }
+        .gap-8 { gap: 2rem; }
+        .text-center { text-align: center; }
+        .text-left { text-align: left; }
+        .text-right { text-align: right; }
+        .font-bold { font-weight: 700; }
+        .font-semibold { font-weight: 600; }
+        .font-medium { font-weight: 500; }
+        .text-sm { font-size: 0.875rem; }
+        .text-lg { font-size: 1.125rem; }
+        .text-xl { font-size: 1.25rem; }
+        .text-2xl { font-size: 1.5rem; }
+        .text-3xl { font-size: 1.875rem; }
+        .mb-2 { margin-bottom: 0.5rem; }
+        .mb-4 { margin-bottom: 1rem; }
+        .mb-6 { margin-bottom: 1.5rem; }
+        .mb-8 { margin-bottom: 2rem; }
+        .mt-4 { margin-top: 1rem; }
+        .mt-6 { margin-top: 1.5rem; }
+        .mt-8 { margin-top: 2rem; }
+        .p-4 { padding: 1rem; }
+        .p-6 { padding: 1.5rem; }
+        .p-8 { padding: 2rem; }
+        .w-full { width: 100%; }
+        .h-full { height: 100%; }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-content">
+                <div class="logo">🛍️ AI Marketplace</div>
+                <ul class="nav-links">
+                    <li><a href="#" class="nav-link active" data-page="home">Home</a></li>
+                    <li><a href="#" class="nav-link" data-page="onboarding">Onboarding</a></li>
+                    <li><a href="#" class="nav-link" data-page="dashboard">Dashboard</a></li>
+                    <li><a href="#" class="nav-link" data-page="catalog">Catalog</a></li>
+                    <li><a href="#" class="nav-link" data-page="analytics">Analytics</a></li>
+                    <li><a href="#" class="nav-link" data-page="about">About</a></li>
+                </ul>
+                <div class="language-selector">
+                    <button class="btn btn-secondary" id="languageBtn">
+                        🌐 <span id="currentLanguage">English</span>
+                    </button>
+                    <div class="language-dropdown" id="languageDropdown">
+                        <!-- Languages will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="mainContent">
+        <!-- Home Page -->
+        <div id="homePage" class="page">
+            <section class="hero">
+                <div class="container">
+                    <div class="hero-content">
+                        <h1 data-i18n="hero.title">Empower Your Artisan Business with AI</h1>
+                        <p data-i18n="hero.subtitle">Connect with buyers, optimize pricing, and grow your craft business with intelligent marketplace assistance</p>
+                        <div class="flex gap-4 justify-center">
+                            <button class="btn btn-primary" data-page="onboarding" data-i18n="hero.getStarted">Get Started</button>
+                            <button class="btn btn-secondary" data-page="about" data-i18n="hero.learnMore">Learn More</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="features">
+                <div class="container">
+                    <div class="text-center mb-8">
+                        <h2 class="text-3xl font-bold mb-4" data-i18n="features.title">Powerful Features for Artisans</h2>
+                        <p class="text-lg text-gray-600" data-i18n="features.subtitle">Everything you need to succeed in the digital marketplace</p>
+                    </div>
+                    
+                    <div class="grid grid-cols-3">
+                        <div class="feature-card">
+                            <div class="feature-icon">🎤</div>
+                            <h3 class="feature-title" data-i18n="features.voice.title">Voice-Powered Onboarding</h3>
+                            <p class="feature-description" data-i18n="features.voice.description">Set up your profile using natural voice commands in your preferred language</p>
+                        </div>
+                        
+                        <div class="feature-card">
+                            <div class="feature-icon">🤖</div>
+                            <h3 class="feature-title" data-i18n="features.ai.title">AI Product Assistant</h3>
+                            <p class="feature-description" data-i18n="features.ai.description">Generate compelling product descriptions and optimize pricing with AI</p>
+                        </div>
+                        
+                        <div class="feature-card">
+                            <div class="feature-icon">📊</div>
+                            <h3 class="feature-title" data-i18n="features.analytics.title">Smart Analytics</h3>
+                            <p class="feature-description" data-i18n="features.analytics.description">Track sales, understand trends, and make data-driven decisions</p>
+                        </div>
+                        
+                        <div class="feature-card">
+                            <div class="feature-icon">💬</div>
+                            <h3 class="feature-title" data-i18n="features.chat.title">AI Chatbot Support</h3>
+                            <p class="feature-description" data-i18n="features.chat.description">Get instant help and guidance from our intelligent assistant</p>
+                        </div>
+                        
+                        <div class="feature-card">
+                            <div class="feature-icon">📱</div>
+                            <h3 class="feature-title" data-i18n="features.export.title">Easy Export</h3>
+                            <p class="feature-description" data-i18n="features.export.description">Export your catalog to JSON or CSV for external platforms</p>
+                        </div>
+                        
+                        <div class="feature-card">
+                            <div class="feature-icon">🌍</div>
+                            <h3 class="feature-title" data-i18n="features.multilingual.title">Multi-Language Support</h3>
+                            <p class="feature-description" data-i18n="features.multilingual.description">Available in all major Indian languages and more</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="stats">
+                <div class="container">
+                    <div class="grid grid-cols-4">
+                        <div class="stat-card">
+                            <span class="stat-number">10K+</span>
+                            <span class="stat-label" data-i18n="stats.artisans">Active Artisans</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-number">50K+</span>
+                            <span class="stat-label" data-i18n="stats.products">Products Listed</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-number">25+</span>
+                            <span class="stat-label" data-i18n="stats.languages">Languages Supported</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-number">95%</span>
+                            <span class="stat-label" data-i18n="stats.satisfaction">Satisfaction Rate</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Onboarding Page -->
+        <div id="onboardingPage" class="page hidden">
+            <div class="container" style="padding: 2rem 1rem;">
+                <div class="card" style="max-width: 600px; margin: 0 auto;">
+                    <div class="card-header">
+                        <h2 class="text-2xl font-bold" data-i18n="onboarding.title">Welcome! Let's Set Up Your Profile</h2>
+                        <p class="text-gray-600 mt-2" data-i18n="onboarding.subtitle">You can speak or type your information</p>
+                    </div>
+                    
+                    <div class="card-body">
+                        <div class="voice-controls">
+                            <button class="voice-btn" id="voiceBtn" title="Click to speak">🎤</button>
+                            <div class="voice-status" id="voiceStatus" data-i18n="onboarding.voiceReady">Click the microphone to start speaking</div>
+                        </div>
+
+                        <form id="onboardingForm">
+                            <div class="form-group">
+                                <label class="form-label" data-i18n="onboarding.name">Your Name</label>
+                                <input type="text" class="form-input" id="artisanName" placeholder="Enter your name">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" data-i18n="onboarding.craft">Your Craft/Skill</label>
+                                <input type="text" class="form-input" id="artisanCraft" placeholder="e.g., Pottery, Weaving, Jewelry">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" data-i18n="onboarding.location">Location</label>
+                                <input type="text" class="form-input" id="artisanLocation" placeholder="City, State">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" data-i18n="onboarding.experience">Years of Experience</label>
+                                <select class="form-select" id="artisanExperience">
+                                    <option value="">Select experience</option>
+                                    <option value="0-2">0-2 years</option>
+                                    <option value="3-5">3-5 years</option>
+                                    <option value="6-10">6-10 years</option>
+                                    <option value="10+">10+ years</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" data-i18n="onboarding.story">Your Story (Optional)</label>
+                                <textarea class="form-input" id="artisanStory" rows="4" placeholder="Tell us about your craft journey..."></textarea>
+                            </div>
+
+                            <div class="flex gap-4">
+                                <button type="submit" class="btn btn-primary flex-1" data-i18n="onboarding.complete">Complete Setup</button>
+                                <button type="button" class="btn btn-secondary" data-page="home" data-i18n="common.cancel">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Page -->
+        <div id="dashboardPage" class="page hidden">
+            <div class="container" style="padding: 2rem 1rem;">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h1 class="text-3xl font-bold" data-i18n="dashboard.title">Dashboard</h1>
+                        <p class="text-gray-600" data-i18n="dashboard.welcome">Welcome back! Here's your business overview</p>
+                    </div>
+                    <button class="btn btn-primary" id="addProductBtn" data-i18n="dashboard.addProduct">Add New Product</button>
+                </div>
+
+                <div class="stats mb-8">
+                    <div class="stat-card">
+                        <span class="stat-number" id="totalProducts">0</span>
+                        <span class="stat-label" data-i18n="dashboard.totalProducts">Total Products</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number" id="totalViews">0</span>
+                        <span class="stat-label" data-i18n="dashboard.totalViews">Total Views</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number" id="totalSales">₹0</span>
+                        <span class="stat-label" data-i18n="dashboard.totalSales">Total Sales</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number" id="avgRating">0.0</span>
+                        <span class="stat-label" data-i18n="dashboard.avgRating">Avg Rating</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="text-xl font-bold" data-i18n="dashboard.quickActions">Quick Actions</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="grid gap-3">
+                                <button class="btn btn-secondary w-full" id="generateDescriptionBtn" data-i18n="dashboard.generateDescription">🤖 Generate Product Description</button>
+                                <button class="btn btn-secondary w-full" id="optimizePricingBtn" data-i18n="dashboard.optimizePricing">💰 Optimize Pricing</button>
+                                <button class="btn btn-secondary w-full" data-page="catalog" data-i18n="dashboard.viewCatalog">📋 View Full Catalog</button>
+                                <button class="btn btn-secondary w-full" id="exportCatalogBtn" data-i18n="dashboard.exportCatalog">📤 Export Catalog</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="text-xl font-bold" data-i18n="dashboard.recentActivity">Recent Activity</h3>
+                        </div>
+                        <div class="card-body">
+                            <div id="recentActivity">
+                                <p class="text-gray-500" data-i18n="dashboard.noActivity">No recent activity</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Assistant Chat -->
+                <div class="mt-8">
+                    <div class="chat-container">
+                        <div class="chat-header">
+                            <span data-i18n="dashboard.aiAssistant">🤖 AI Assistant</span>
+                        </div>
+                        <div class="chat-messages" id="chatMessages">
+                            <div class="chat-message bot">
+                                <span data-i18n="dashboard.aiWelcome">Hello! I'm here to help you with your marketplace needs. Ask me anything!</span>
+                            </div>
+                        </div>
+                        <div class="chat-input-container">
+                            <input type="text" class="chat-input" id="chatInput" placeholder="Type your message...">
+                            <button class="chat-send" id="chatSend" data-i18n="common.send">Send</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Catalog Page -->
+        <div id="catalogPage" class="page hidden">
+            <div class="container" style="padding: 2rem 1rem;">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h1 class="text-3xl font-bold" data-i18n="catalog.title">Product Catalog</h1>
+                        <p class="text-gray-600" data-i18n="catalog.subtitle">Manage your products and inventory</p>
+                    </div>
+                    <div class="flex gap-3">
+                        <button class="btn btn-secondary" id="exportJsonBtn" data-i18n="catalog.exportJson">Export JSON</button>
+                        <button class="btn btn-secondary" id="exportCsvBtn" data-i18n="catalog.exportCsv">Export CSV</button>
+                        <button class="btn btn-primary" id="addProductBtn2" data-i18n="catalog.addProduct">Add Product</button>
+                    </div>
+                </div>
+
+                <div class="product-grid" id="productGrid">
+                    <!-- Products will be populated by JavaScript -->
+                </div>
+
+                <!-- Add/Edit Product Modal -->
+                <div id="productModal" class="hidden" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center;">
+                    <div class="card" style="max-width: 500px; width: 90%; max-height: 90%; overflow-y: auto;">
+                        <div class="card-header">
+                            <h3 class="text-xl font-bold" id="modalTitle" data-i18n="catalog.addNewProduct">Add New Product</h3>
+                        </div>
+                        <div class="card-body">
+                            <form id="productForm">
+                                <div class="form-group">
+                                    <label class="form-label" data-i18n="catalog.productName">Product Name</label>
+                                    <input type="text" class="form-input" id="productName" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" data-i18n="catalog.category">Category</label>
+                                    <select class="form-select" id="productCategory" required>
+                                        <option value="">Select category</option>
+                                        <option value="pottery">Pottery</option>
+                                        <option value="textiles">Textiles</option>
+                                        <option value="jewelry">Jewelry</option>
+                                        <option value="woodwork">Woodwork</option>
+                                        <option value="metalwork">Metalwork</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" data-i18n="catalog.price">Price (₹)</label>
+                                    <input type="number" class="form-input" id="productPrice" min="0" step="0.01" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" data-i18n="catalog.description">Description</label>
+                                    <textarea class="form-input" id="productDescription" rows="4"></textarea>
+                                    <button type="button" class="btn btn-secondary mt-2" id="generateDescBtn" data-i18n="catalog.generateWithAi">🤖 Generate with AI</button>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" data-i18n="catalog.story">Artisan Story</label>
+                                    <textarea class="form-input" id="productStory" rows="3" placeholder="Share the story behind this creation..."></textarea>
+                                </div>
+
+                                <div class="flex gap-3">
+                                    <button type="submit" class="btn btn-primary flex-1" data-i18n="common.save">Save Product</button>
+                                    <button type="button" class="btn btn-secondary" id="cancelModal" data-i18n="common.cancel">Cancel</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Page -->
+        <div id="analyticsPage" class="page hidden">
+            <div class="container" style="padding: 2rem 1rem;">
+                <div class="mb-6">
+                    <h1 class="text-3xl font-bold" data-i18n="analytics.title">Sales Analytics</h1>
+                    <p class="text-gray-600" data-i18n="analytics.subtitle">Track your performance and insights</p>
+                </div>
+
+                <div class="analytics-grid">
+                    <div class="chart-container">
+                        <h3 class="chart-title" data-i18n="analytics.salesTrend">Sales Trend</h3>
+                        <canvas id="salesChart" width="400" height="200"></canvas>
+                    </div>
+
+                    <div class="chart-container">
+                        <h3 class="chart-title" data-i18n="analytics.categoryBreakdown">Category Breakdown</h3>
+                        <canvas id="categoryChart" width="400" height="200"></canvas>
+                    </div>
+
+                    <div class="chart-container">
+                        <h3 class="chart-title" data-i18n="analytics.monthlyRevenue">Monthly Revenue</h3>
+                        <canvas id="revenueChart" width="400" height="200"></canvas>
+                    </div>
+
+                    <div class="chart-container">
+                        <h3 class="chart-title" data-i18n="analytics.topProducts">Top Products</h3>
+                        <div id="topProductsList">
+                            <!-- Will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- About Page -->
+        <div id="aboutPage" class="page hidden">
+            <div class="container" style="padding: 2rem 1rem;">
+                <div class="text-center mb-8">
+                    <h1 class="text-3xl font-bold mb-4" data-i18n="about.title">About AI Marketplace</h1>
+                    <p class="text-lg text-gray-600 max-w-2xl mx-auto" data-i18n="about.subtitle">Empowering artisans across India with AI-powered tools to grow their businesses and connect with global markets</p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-8 mb-8">
+                    <div class="card">
+                        <div class="card-body">
+                            <h3 class="text-xl font-bold mb-4" data-i18n="about.mission.title">Our Mission</h3>
+                            <p class="text-gray-600" data-i18n="about.mission.description">To bridge the gap between traditional craftsmanship and modern digital commerce, enabling artisans to thrive in the global marketplace while preserving cultural heritage.</p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-body">
+                            <h3 class="text-xl font-bold mb-4" data-i18n="about.vision.title">Our Vision</h3>
+                            <p class="text-gray-600" data-i18n="about.vision.description">A world where every artisan has access to AI-powered tools and global markets, creating sustainable livelihoods while celebrating the diversity of Indian craftsmanship.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-8">
+                    <div class="card-header">
+                        <h3 class="text-xl font-bold" data-i18n="about.features.title">Platform Features</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="grid grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="font-semibold mb-2" data-i18n="about.features.ai.title">AI-Powered Assistance</h4>
+                                <ul class="text-gray-600 space-y-1">
+                                    <li data-i18n="about.features.ai.description1">• Automated product description generation</li>
+                                    <li data-i18n="about.features.ai.description2">• Intelligent pricing optimization</li>
+                                    <li data-i18n="about.features.ai.description3">• Market trend analysis</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-2" data-i18n="about.features.multilingual.title">Multi-Language Support</h4>
+                                <ul class="text-gray-600 space-y-1">
+                                    <li data-i18n="about.features.multilingual.description1">• 25+ Indian languages supported</li>
+                                    <li data-i18n="about.features.multilingual.description2">• Voice-enabled interactions</li>
+                                    <li data-i18n="about.features.multilingual.description3">• Cultural context awareness</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-2" data-i18n="about.features.analytics.title">Advanced Analytics</h4>
+                                <ul class="text-gray-600 space-y-1">
+                                    <li data-i18n="about.features.analytics.description1">• Real-time sales tracking</li>
+                                    <li data-i18n="about.features.analytics.description2">• Customer behavior insights</li>
+                                    <li data-i18n="about.features.analytics.description3">• Performance optimization</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-2" data-i18n="about.features.integration.title">Easy Integration</h4>
+                                <ul class="text-gray-600 space-y-1">
+                                    <li data-i18n="about.features.integration.description1">• Export to multiple formats</li>
+                                    <li data-i18n="about.features.integration.description2">• API integration ready</li>
+                                    <li data-i18n="about.features.integration.description3">• Cross-platform compatibility</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <h3 class="text-xl font-bold mb-4" data-i18n="about.contact.title">Get in Touch</h3>
+                    <p class="text-gray-600 mb-6" data-i18n="about.contact.description">Have questions or suggestions? We'd love to hear from you!</p>
+                    <div class="flex gap-4 justify-center">
+                        <button class="btn btn-primary" data-i18n="about.contact.support">Contact Support</button>
+                        <button class="btn btn-secondary" data-i18n="about.contact.feedback">Send Feedback</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Enhanced Indian Languages Configuration
+        const languages = {
+            'en': { name: 'English', nativeName: 'English' },
+            'hi': { name: 'Hindi', nativeName: 'हिन्दी' },
+            'bn': { name: 'Bengali', nativeName: 'বাংলা' },
+            'te': { name: 'Telugu', nativeName: 'తెలుగు' },
+            'mr': { name: 'Marathi', nativeName: 'मराठी' },
+            'ta': { name: 'Tamil', nativeName: 'தமிழ்' },
+            'gu': { name: 'Gujarati', nativeName: 'ગુજરાતી' },
+            'ur': { name: 'Urdu', nativeName: 'اردو' },
+            'kn': { name: 'Kannada', nativeName: 'ಕನ್ನಡ' },
+            'ml': { name: 'Malayalam', nativeName: 'മലയാളം' },
+            'or': { name: 'Odia', nativeName: 'ଓଡ଼ିଆ' },
+            'pa': { name: 'Punjabi', nativeName: 'ਪੰਜਾਬੀ' },
+            'as': { name: 'Assamese', nativeName: 'অসমীয়া' },
+            'mai': { name: 'Maithili', nativeName: 'मैथिली' },
+            'mag': { name: 'Magahi', nativeName: 'मगही' },
+            'bho': { name: 'Bhojpuri', nativeName: 'भोजपुरी' },
+            'new': { name: 'Newari', nativeName: 'नेवारी' },
+            'gom': { name: 'Konkani', nativeName: 'कोंकणी' },
+            'sd': { name: 'Sindhi', nativeName: 'سنڌي' },
+            'ks': { name: 'Kashmiri', nativeName: 'कॉशुर' },
+            'doi': { name: 'Dogri', nativeName: 'डोगरी' },
+            'mni': { name: 'Manipuri', nativeName: 'মৈতৈলোন্' },
+            'sat': { name: 'Santali', nativeName: 'ᱥᱟᱱᱛᱟᱲᱤ' },
+            'bo': { name: 'Tibetan', nativeName: 'བོད་ཡིག' },
+            'lus': { name: 'Mizo', nativeName: 'Mizo ṭawng' },
+            'kha': { name: 'Khasi', nativeName: 'Khasi' },
+            'grt': { name: 'Garo', nativeName: 'Garo' },
+            'kok': { name: 'Kokborok', nativeName: 'Kokborok' },
+            'fr': { name: 'French', nativeName: 'Français' },
+            'pt': { name: 'Portuguese', nativeName: 'Português' }
+        };
+
+        // Enhanced translations with comprehensive coverage
+        const translations = {
+            en: {
+                hero: {
+                    title: "Empower Your Artisan Business with AI",
+                    subtitle: "Connect with buyers, optimize pricing, and grow your craft business with intelligent marketplace assistance",
+                    getStarted: "Get Started",
+                    learnMore: "Learn More"
+                },
+                features: {
+                    title: "Powerful Features for Artisans",
+                    subtitle: "Everything you need to succeed in the digital marketplace",
+                    voice: {
+                        title: "Voice-Powered Onboarding",
+                        description: "Set up your profile using natural voice commands in your preferred language"
+                    },
+                    ai: {
+                        title: "AI Product Assistant",
+                        description: "Generate compelling product descriptions and optimize pricing with AI"
+                    },
+                    analytics: {
+                        title: "Smart Analytics",
+                        description: "Track sales, understand trends, and make data-driven decisions"
+                    },
+                    chat: {
+                        title: "AI Chatbot Support",
+                        description: "Get instant help and guidance from our intelligent assistant"
+                    },
+                    export: {
+                        title: "Easy Export",
+                        description: "Export your catalog to JSON or CSV for external platforms"
+                    },
+                    multilingual: {
+                        title: "Multi-Language Support",
+                        description: "Available in all major Indian languages and more"
+                    }
+                },
+                stats: {
+                    artisans: "Active Artisans",
+                    products: "Products Listed",
+                    languages: "Languages Supported",
+                    satisfaction: "Satisfaction Rate"
+                },
+                onboarding: {
+                    title: "Welcome! Let's Set Up Your Profile",
+                    subtitle: "You can speak or type your information",
+                    voiceReady: "Click the microphone to start speaking",
+                    name: "Your Name",
+                    craft: "Your Craft/Skill",
+                    location: "Location",
+                    experience: "Years of Experience",
+                    story: "Your Story (Optional)",
+                    complete: "Complete Setup"
+                },
+                dashboard: {
+                    title: "Dashboard",
+                    welcome: "Welcome back! Here's your business overview",
+                    addProduct: "Add New Product",
+                    totalProducts: "Total Products",
+                    totalViews: "Total Views",
+                    totalSales: "Total Sales",
+                    avgRating: "Avg Rating",
+                    quickActions: "Quick Actions",
+                    generateDescription: "🤖 Generate Product Description",
+                    optimizePricing: "💰 Optimize Pricing",
+                    viewCatalog: "📋 View Full Catalog",
+                    exportCatalog: "📤 Export Catalog",
+                    recentActivity: "Recent Activity",
+                    noActivity: "No recent activity",
+                    aiAssistant: "🤖 AI Assistant",
+                    aiWelcome: "Hello! I'm here to help you with your marketplace needs. Ask me anything!"
+                },
+                catalog: {
+                    title: "Product Catalog",
+                    subtitle: "Manage your products and inventory",
+                    exportJson: "Export JSON",
+                    exportCsv: "Export CSV",
+                    addProduct: "Add Product",
+                    addNewProduct: "Add New Product",
+                    productName: "Product Name",
+                    category: "Category",
+                    price: "Price (₹)",
+                    description: "Description",
+                    story: "Artisan Story",
+                    generateWithAi: "🤖 Generate with AI"
+                },
+                analytics: {
+                    title: "Sales Analytics",
+                    subtitle: "Track your performance and insights",
+                    salesTrend: "Sales Trend",
+                    categoryBreakdown: "Category Breakdown",
+                    monthlyRevenue: "Monthly Revenue",
+                    topProducts: "Top Products"
+                },
+                about: {
+                    title: "About AI Marketplace",
+                    subtitle: "Empowering artisans across India with AI-powered tools to grow their businesses and connect with global markets",
+                    mission: {
+                        title: "Our Mission",
+                        description: "To bridge the gap between traditional craftsmanship and modern digital commerce, enabling artisans to thrive in the global marketplace while preserving cultural heritage."
+                    },
+                    vision: {
+                        title: "Our Vision",
+                        description: "A world where every artisan has access to AI-powered tools and global markets, creating sustainable livelihoods while celebrating the diversity of Indian craftsmanship."
+                    },
+                    features: {
+                        title: "Platform Features",
+                        ai: {
+                            title: "AI-Powered Assistance",
+                            description1: "• Automated product description generation",
+                            description2: "• Intelligent pricing optimization",
+                            description3: "• Market trend analysis"
+                        },
+                        multilingual: {
+                            title: "Multi-Language Support",
+                            description1: "• 25+ Indian languages supported",
+                            description2: "• Voice-enabled interactions",
+                            description3: "• Cultural context awareness"
+                        },
+                        analytics: {
+                            title: "Advanced Analytics",
+                            description1: "• Real-time sales tracking",
+                            description2: "• Customer behavior insights",
+                            description3: "• Performance optimization"
+                        },
+                        integration: {
+                            title: "Easy Integration",
+                            description1: "• Export to multiple formats",
+                            description2: "• API integration ready",
+                            description3: "• Cross-platform compatibility"
+                        }
+                    },
+                    contact: {
+                        title: "Get in Touch",
+                        description: "Have questions or suggestions? We'd love to hear from you!",
+                        support: "Contact Support",
+                        feedback: "Send Feedback"
+                    }
+                },
+                common: {
+                    save: "Save",
+                    cancel: "Cancel",
+                    send: "Send",
+                    loading: "Loading...",
+                    error: "Error",
+                    success: "Success"
+                }
+            },
+            hi: {
+                hero: {
+                    title: "AI के साथ अपने कारीगर व्यवसाय को सशक्त बनाएं",
+                    subtitle: "खरीदारों से जुड़ें, मूल्य निर्धारण को अनुकूलित करें, और बुद्धिमान बाज़ार सहायता के साथ अपने शिल्प व्यवसाय को बढ़ाएं",
+                    getStarted: "शुरू करें",
+                    learnMore: "और जानें"
+                },
+                features: {
+                    title: "कारीगरों के लिए शक्तिशाली सुविधाएं",
+                    subtitle: "डिजिटल बाज़ार में सफल होने के लिए आपको जो कुछ भी चाहिए",
+                    voice: {
+                        title: "आवाज़-संचालित ऑनबोर्डिंग",
+                        description: "अपनी पसंदीदा भाषा में प्राकृतिक आवाज़ कमांड का उपयोग करके अपनी प्रोफ़ाइल सेट करें"
+                    },
+                    ai: {
+                        title: "AI उत्पाद सहायक",
+                        description: "AI के साथ आकर्षक उत्पाद विवरण उत्पन्न करें और मूल्य निर्धारण को अनुकूलित करें"
+                    },
+                    analytics: {
+                        title: "स्मार्ट एनालिटिक्स",
+                        description: "बिक्री को ट्रैक करें, रुझानों को समझें, और डेटा-संचालित निर्णय लें"
+                    },
+                    chat: {
+                        title: "AI चैटबॉट सहायता",
+                        description: "हमारे बुद्धिमान सहायक से तत्काल सहायता और मार्गदर्शन प्राप्त करें"
+                    },
+                    export: {
+                        title: "आसान निर्यात",
+                        description: "बाहरी प्लेटफॉर्म के लिए अपने कैटलॉग को JSON या CSV में निर्यात करें"
+                    },
+                    multilingual: {
+                        title: "बहु-भाषा समर्थन",
+                        description: "सभी प्रमुख भारतीय भाषाओं और अधिक में उपलब्ध"
+                    }
+                },
+                stats: {
+                    artisans: "सक्रिय कारीगर",
+                    products: "सूचीबद्ध उत्पाद",
+                    languages: "समर्थित भाषाएं",
+                    satisfaction: "संतुष्टि दर"
+                },
+                onboarding: {
+                    title: "स्वागत है! आइए अपनी प्रोफ़ाइल सेट करें",
+                    subtitle: "आप अपनी जानकारी बोल या टाइप कर सकते हैं",
+                    voiceReady: "बोलना शुरू करने के लिए माइक्रोफ़ोन पर क्लिक करें",
+                    name: "आपका नाम",
+                    craft: "आपका शिल्प/कौशल",
+                    location: "स्थान",
+                    experience: "अनुभव के वर्ष",
+                    story: "आपकी कहानी (वैकल्पिक)",
+                    complete: "सेटअप पूरा करें"
+                },
+                dashboard: {
+                    title: "डैशबोर्ड",
+                    welcome: "वापस स्वागत है! यहाँ आपके व्यवसाय का अवलोकन है",
+                    addProduct: "नया उत्पाद जोड़ें",
+                    totalProducts: "कुल उत्पाद",
+                    totalViews: "कुल दृश्य",
+                    totalSales: "कुल बिक्री",
+                    avgRating: "औसत रेटिंग",
+                    quickActions: "त्वरित कार्य",
+                    generateDescription: "🤖 उत्पाद विवरण उत्पन्न करें",
+                    optimizePricing: "💰 मूल्य निर्धारण अनुकूलित करें",
+                    viewCatalog: "📋 पूरा कैटलॉग देखें",
+                    exportCatalog: "📤 कैटलॉग निर्यात करें",
+                    recentActivity: "हाल की गतिविधि",
+                    noActivity: "कोई हाल की गतिविधि नहीं",
+                    aiAssistant: "🤖 AI सहायक",
+                    aiWelcome: "नमस्ते! मैं आपकी बाज़ार की जरूरतों में मदद करने के लिए यहाँ हूँ। मुझसे कुछ भी पूछें!"
+                },
+                catalog: {
+                    title: "उत्पाद कैटलॉग",
+                    subtitle: "अपने उत्पादों और इन्वेंटरी का प्रबंधन करें",
+                    exportJson: "JSON निर्यात करें",
+                    exportCsv: "CSV निर्यात करें",
+                    addProduct: "उत्पाद जोड़ें",
+                    addNewProduct: "नया उत्पाद जोड़ें",
+                    productName: "उत्पाद का नाम",
+                    category: "श्रेणी",
+                    price: "मूल्य (₹)",
+                    description: "विवरण",
+                    story: "कारीगर की कहानी",
+                    generateWithAi: "🤖 AI के साथ उत्पन्न करें"
+                },
+                analytics: {
+                    title: "बिक्री एनालिटिक्स",
+                    subtitle: "अपने प्रदर्शन और अंतर्दृष्टि को ट्रैक करें",
+                    salesTrend: "बिक्री रुझान",
+                    categoryBreakdown: "श्रेणी विभाजन",
+                    monthlyRevenue: "मासिक राजस्व",
+                    topProducts: "शीर्ष उत्पाद"
+                },
+                about: {
+                    title: "AI मार्केटप्लेस के बारे में",
+                    subtitle: "भारत भर के कारीगरों को AI-संचालित उपकरणों के साथ सशक्त बनाना ताकि वे अपने व्यवसाय को बढ़ा सकें और वैश्विक बाज़ारों से जुड़ सकें",
+                    mission: {
+                        title: "हमारा मिशन",
+                        description: "पारंपरिक शिल्पकारी और आधुनिक डिजिटल वाणिज्य के बीच की खाई को पाटना, कारीगरों को वैश्विक बाज़ार में फलने-फूलने में सक्षम बनाना और सांस्कृतिक विरासत को संरक्षित करना।"
+                    },
+                    vision: {
+                        title: "हमारी दृष्टि",
+                        description: "एक ऐसी दुनिया जहाँ हर कारीगर के पास AI-संचालित उपकरण और वैश्विक बाज़ारों तक पहुँच हो, जो भारतीय शिल्पकारी की विविधता का जश्न मनाते हुए टिकाऊ आजीविका बनाए।"
+                    },
+                    features: {
+                        title: "प्लेटफॉर्म सुविधाएं",
+                        ai: {
+                            title: "AI-संचालित सहायता",
+                            description1: "• स्वचालित उत्पाद विवरण उत्पादन",
+                            description2: "• बुद्धिमान मूल्य निर्धारण अनुकूलन",
+                            description3: "• बाज़ार रुझान विश्लेषण"
+                        },
+                        multilingual: {
+                            title: "बहु-भाषा समर्थन",
+                            description1: "• 25+ भारतीय भाषाओं का समर्थन",
+                            description2: "• आवाज़-सक्षम इंटरैक्शन",
+                            description3: "• सांस्कृतिक संदर्भ जागरूकता"
+                        },
+                        analytics: {
+                            title: "उन्नत एनालिटिक्स",
+                            description1: "• रियल-टाइम बिक्री ट्रैकिंग",
+                            description2: "• ग्राहक व्यवहार अंतर्दृष्टि",
+                            description3: "• प्रदर्शन अनुकूलन"
+                        },
+                        integration: {
+                            title: "आसान एकीकरण",
+                            description1: "• कई प्रारूपों में निर्यात",
+                            description2: "• API एकीकरण तैयार",
+                            description3: "• क्रॉस-प्लेटफॉर्म संगतता"
+                        }
+                    },
+                    contact: {
+                        title: "संपर्क में रहें",
+                        description: "कोई प्रश्न या सुझाव हैं? हमें आपसे सुनना अच्छा लगेगा!",
+                        support: "सहायता से संपर्क करें",
+                        feedback: "फीडबैक भेजें"
+                    }
+                },
+                common: {
+                    save: "सहेजें",
+                    cancel: "रद्द करें",
+                    send: "भेजें",
+                    loading: "लोड हो रहा है...",
+                    error: "त्रुटि",
+                    success: "सफलता"
+                }
+            },
+            // Add more language translations as needed...
+            bn: {
+                hero: {
+                    title: "AI দিয়ে আপনার কারিগর ব্যবসাকে ক্ষমতায়ন করুন",
+                    subtitle: "ক্রেতাদের সাথে সংযোগ করুন, মূল্য নির্ধারণ অপ্টিমাইজ করুন, এবং বুদ্ধিমান মার্কেটপ্লেস সহায়তার সাথে আপনার কারুশিল্প ব্যবসা বৃদ্ধি করুন",
+                    getStarted: "শুরু করুন",
+                    learnMore: "আরও জানুন"
+                }
+                // Add more Bengali translations...
+            }
+        };
+
+        // Global state management
+        let currentLanguage = 'en';
+        let currentPage = 'home';
+        let artisanProfile = JSON.parse(localStorage.getItem('artisanProfile')) || {};
+        let products = JSON.parse(localStorage.getItem('products')) || [];
+        let isListening = false;
+        let recognition = null;
+        let editingProductId = null;
+
+        // Initialize i18next
+        i18next.init({
+            lng: currentLanguage,
+            resources: {
+                en: { translation: translations.en },
+                hi: { translation: translations.hi },
+                bn: { translation: translations.bn }
+            }
+        });
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            setupEventListeners();
+            setupSpeechRecognition();
+            updateTranslations();
+            populateLanguageDropdown();
+            loadDashboardData();
+            initializeCharts();
+        });
+
+        function initializeApp() {
+            // Show home page by default
+            showPage('home');
+            
+            // Load saved language preference
+            const savedLanguage = localStorage.getItem('preferredLanguage');
+            if (savedLanguage && languages[savedLanguage]) {
+                changeLanguage(savedLanguage);
+            }
+        }
+
+        function setupEventListeners() {
+            // Navigation
+            document.querySelectorAll('[data-page]').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const page = e.target.getAttribute('data-page');
+                    showPage(page);
+                });
+            });
+
+            // Language selector
+            document.getElementById('languageBtn').addEventListener('click', () => {
+                const dropdown = document.getElementById('languageDropdown');
+                dropdown.classList.toggle('show');
+            });
+
+            // Close language dropdown when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.language-selector')) {
+                    document.getElementById('languageDropdown').classList.remove('show');
+                }
+            });
+
+            // Voice button
+            document.getElementById('voiceBtn').addEventListener('click', toggleVoiceRecognition);
+
+            // Onboarding form
+            document.getElementById('onboardingForm').addEventListener('submit', handleOnboardingSubmit);
+
+            // Chat functionality
+            document.getElementById('chatSend').addEventListener('click', sendChatMessage);
+            document.getElementById('chatInput').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') sendChatMessage();
+            });
+
+            // Product management
+            document.getElementById('addProductBtn').addEventListener('click', () => openProductModal());
+            document.getElementById('addProductBtn2').addEventListener('click', () => openProductModal());
+            document.getElementById('productForm').addEventListener('submit', handleProductSubmit);
+            document.getElementById('cancelModal').addEventListener('click', closeProductModal);
+            document.getElementById('generateDescBtn').addEventListener('click', generateProductDescription);
+
+            // Export functionality
+            document.getElementById('exportJsonBtn').addEventListener('click', () => exportCatalog('json'));
+            document.getElementById('exportCsvBtn').addEventListener('click', () => exportCatalog('csv'));
+            document.getElementById('exportCatalogBtn').addEventListener('click', () => exportCatalog('json'));
+
+            // Dashboard actions
+            document.getElementById('generateDescriptionBtn').addEventListener('click', () => {
+                showNotification('AI Description Generator opened!', 'success');
+                // In a real app, this would open a modal or navigate to a dedicated page
+            });
+
+            document.getElementById('optimizePricingBtn').addEventListener('click', () => {
+                showNotification('AI Pricing Optimizer activated!', 'success');
+                // In a real app, this would analyze market data and suggest optimal pricing
+            });
+        }
+
+        function setupSpeechRecognition() {
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.lang = getLanguageCode(currentLanguage);
+
+                recognition.onstart = () => {
+                    isListening = true;
+                    document.getElementById('voiceBtn').classList.add('listening');
+                    document.getElementById('voiceStatus').textContent = 'Listening...';
+                };
+
+                recognition.onresult = (event) => {
+                    const transcript = event.results[0][0].transcript;
+                    processVoiceInput(transcript);
+                };
+
+                recognition.onerror = (event) => {
+                    console.error('Speech recognition error:', event.error);
+                    showNotification('Voice recognition error. Please try again.', 'error');
+                };
+
+                recognition.onend = () => {
+                    isListening = false;
+                    document.getElementById('voiceBtn').classList.remove('listening');
+                    document.getElementById('voiceStatus').textContent = 'Click the microphone to start speaking';
+                };
+            } else {
+                document.getElementById('voiceBtn').style.display = 'none';
+                document.getElementById('voiceStatus').textContent = 'Voice recognition not supported in this browser';
+            }
+        }
+
+        function populateLanguageDropdown() {
+            const dropdown = document.getElementById('languageDropdown');
+            dropdown.innerHTML = '';
+            
+            Object.entries(languages).forEach(([code, lang]) => {
+                const option = document.createElement('div');
+                option.className = 'language-option';
+                option.textContent = `${lang.nativeName} (${lang.name})`;
+                option.addEventListener('click', () => {
+                    changeLanguage(code);
+                    dropdown.classList.remove('show');
+                });
+                dropdown.appendChild(option);
+            });
+        }
+
+        function changeLanguage(langCode) {
+            if (!languages[langCode]) return;
+            
+            currentLanguage = langCode;
+            localStorage.setItem('preferredLanguage', langCode);
+            
+            // Update i18next language
+            i18next.changeLanguage(langCode);
+            
+            // Update UI
+            document.getElementById('currentLanguage').textContent = languages[langCode].name;
+            updateTranslations();
+            
+            // Update speech recognition language
+            if (recognition) {
+                recognition.lang = getLanguageCode(langCode);
+            }
+            
+            showNotification(`Language changed to ${languages[langCode].name}`, 'success');
+        }
+
+        function getLanguageCode(langCode) {
+            // Map our language codes to speech recognition language codes
+            const speechLangMap = {
+                'en': 'en-US',
+                'hi': 'hi-IN',
+                'bn': 'bn-IN',
+                'te': 'te-IN',
+                'mr': 'mr-IN',
+                'ta': 'ta-IN',
+                'gu': 'gu-IN',
+                'ur': 'ur-IN',
+                'kn': 'kn-IN',
+                'ml': 'ml-IN',
+                'or': 'or-IN',
+                'pa': 'pa-IN',
+                'as': 'as-IN'
+            };
+            return speechLangMap[langCode] || 'en-US';
+        }
+
+        function updateTranslations() {
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                const translation = i18next.t(key);
+                if (translation && translation !== key) {
+                    if (element.tagName === 'INPUT' && element.type !== 'submit') {
+                        element.placeholder = translation;
+                    } else {
+                        element.textContent = translation;
+                    }
+                }
+            });
+        }
+
+        function showPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.add('hidden');
+            });
+            
+            // Show selected page
+            const targetPage = document.getElementById(pageId + 'Page');
+            if (targetPage) {
+                targetPage.classList.remove('hidden');
+                currentPage = pageId;
+                
+                // Update navigation
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    link.classList.remove('active');
+                });
+                document.querySelector(`[data-page="${pageId}"]`).classList.add('active');
+                
+                // Load page-specific data
+                if (pageId === 'catalog') {
+                    renderProductGrid();
+                } else if (pageId === 'analytics') {
+                    updateCharts();
+                } else if (pageId === 'dashboard') {
+                    loadDashboardData();
+                }
+            }
+        }
+
+        function toggleVoiceRecognition() {
+            if (!recognition) {
+                showNotification('Voice recognition not supported', 'error');
+                return;
+            }
+
+            if (isListening) {
+                recognition.stop();
+            } else {
+                recognition.start();
+            }
+        }
+
+        function processVoiceInput(transcript) {
+            console.log('Voice input:', transcript);
+            
+            if (currentPage === 'onboarding') {
+                // Process onboarding voice input
+                const lowerTranscript = transcript.toLowerCase();
+                
+                if (lowerTranscript.includes('name') || lowerTranscript.includes('नाम')) {
+                    const nameMatch = transcript.match(/(?:name is|नाम है|called|मेरा नाम)\s+(.+)/i);
+                    if (nameMatch) {
+                        document.getElementById('artisanName').value = nameMatch[1].trim();
+                    }
+                } else if (lowerTranscript.includes('craft') || lowerTranscript.includes('skill') || lowerTranscript.includes('शिल्प')) {
+                    document.getElementById('artisanCraft').value = transcript;
+                } else if (lowerTranscript.includes('location') || lowerTranscript.includes('from') || lowerTranscript.includes('स्थान')) {
+                    document.getElementById('artisanLocation').value = transcript;
+                } else {
+                    // Default to name field if no specific context
+                    if (!document.getElementById('artisanName').value) {
+                        document.getElementById('artisanName').value = transcript;
+                    }
+                }
+            } else if (currentPage === 'dashboard') {
+                // Process dashboard voice commands
+                sendChatMessage(transcript);
+            }
+            
+            showNotification('Voice input processed!', 'success');
+        }
+
+        function handleOnboardingSubmit(e) {
+            e.preventDefault();
+            
+            const profile = {
+                name: document.getElementById('artisanName').value,
+                craft: document.getElementById('artisanCraft').value,
+                location: document.getElementById('artisanLocation').value,
+                experience: document.getElementById('artisanExperience').value,
+                story: document.getElementById('artisanStory').value,
+                createdAt: new Date().toISOString()
+            };
+            
+            artisanProfile = profile;
+            localStorage.setItem('artisanProfile', JSON.stringify(profile));
+            
+            showNotification('Profile created successfully!', 'success');
+            setTimeout(() => showPage('dashboard'), 1500);
+        }
+
+        function sendChatMessage(message = null) {
+            const input = document.getElementById('chatInput');
+            const messagesContainer = document.getElementById('chatMessages');
+            
+            const messageText = message || input.value.trim();
+            if (!messageText) return;
+            
+            // Add user message
+            const userMessage = document.createElement('div');
+            userMessage.className = 'chat-message user';
+            userMessage.textContent = messageText;
+            messagesContainer.appendChild(userMessage);
+            
+            // Clear input
+            if (!message) input.value = '';
+            
+            // Simulate AI response
+            setTimeout(() => {
+                const botMessage = document.createElement('div');
+                botMessage.className = 'chat-message bot';
+                botMessage.textContent = generateAIResponse(messageText);
+                messagesContainer.appendChild(botMessage);
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }, 1000);
+            
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function generateAIResponse(userMessage) {
+            const responses = [
+                "I can help you optimize your product descriptions. Would you like me to generate one for your latest creation?",
+                "Based on market trends, I suggest pricing your handcrafted items 15-20% higher to reflect their unique value.",
+                "Your pottery products are performing well! Consider expanding your ceramic collection.",
+                "I notice increased interest in traditional crafts. This is a great time to showcase your heritage pieces.",
+                "Would you like me to analyze your sales data and provide insights for the upcoming season?",
+                "I can help you create compelling stories for your products that connect with buyers emotionally.",
+                "Consider adding seasonal collections to boost sales during festivals and special occasions."
+            ];
+            
+            return responses[Math.floor(Math.random() * responses.length)];
+        }
+
+        function openProductModal(productId = null) {
+            const modal = document.getElementById('productModal');
+            const form = document.getElementById('productForm');
+            const title = document.getElementById('modalTitle');
+            
+            editingProductId = productId;
+            
+            if (productId) {
+                const product = products.find(p => p.id === productId);
+                if (product) {
+                    title.textContent = 'Edit Product';
+                    document.getElementById('productName').value = product.name;
+                    document.getElementById('productCategory').value = product.category;
+                    document.getElementById('productPrice').value = product.price;
+                    document.getElementById('productDescription').value = product.description;
+                    document.getElementById('productStory').value = product.story || '';
+                }
+            } else {
+                title.textContent = 'Add New Product';
+                form.reset();
+            }
+            
+            modal.classList.remove('hidden');
+        }
+
+        function closeProductModal() {
+            document.getElementById('productModal').classList.add('hidden');
+            editingProductId = null;
+        }
+
+        function handleProductSubmit(e) {
+            e.preventDefault();
+            
+            const product = {
+                id: editingProductId || Date.now().toString(),
+                name: document.getElementById('productName').value,
+                category: document.getElementById('productCategory').value,
+                price: parseFloat(document.getElementById('productPrice').value),
+                description: document.getElementById('productDescription').value,
+                story: document.getElementById('productStory').value,
+                createdAt: editingProductId ? products.find(p => p.id === editingProductId).createdAt : new Date().toISOString(),
+                updatedAt: new Date().toISOString()
+            };
+            
+            if (editingProductId) {
+                const index = products.findIndex(p => p.id === editingProductId);
+                products[index] = product;
+            } else {
+                products.push(product);
+            }
+            
+            localStorage.setItem('products', JSON.stringify(products));
+            closeProductModal();
+            renderProductGrid();
+            loadDashboardData();
+            
+            showNotification(editingProductId ? 'Product updated successfully!' : 'Product added successfully!', 'success');
+        }
+
+        function generateProductDescription() {
+            const name = document.getElementById('productName').value;
+            const category = document.getElementById('productCategory').value;
+            
+            if (!name || !category) {
+                showNotification('Please enter product name and category first', 'warning');
+                return;
+            }
+            
+            // Simulate AI generation with loading
+            const btn = document.getElementById('generateDescBtn');
+            const originalText = btn.textContent;
+            btn.innerHTML = '<span class="loading"></span> Generating...';
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                const descriptions = {
+                    pottery: `Handcrafted ${name} made with traditional pottery techniques passed down through generations. Each piece is unique, featuring natural clay textures and earthy tones that bring warmth to any space.`,
+                    textiles: `Beautiful ${name} woven with premium materials using time-honored techniques. The intricate patterns and vibrant colors reflect the rich cultural heritage of Indian textile artistry.`,
+                    jewelry: `Exquisite ${name} crafted with attention to detail and artistic flair. This piece combines traditional design elements with contemporary appeal, perfect for special occasions or everyday elegance.`,
+                    woodwork: `Skillfully carved ${name} made from sustainably sourced wood. The natural grain patterns and smooth finish showcase the beauty of traditional woodworking craftsmanship.`,
+                    metalwork: `Meticulously crafted ${name} featuring intricate metalwork designs. Each piece demonstrates the artisan's mastery of traditional techniques and attention to fine details.`,
+                    other: `Unique ${name} created with passion and expertise. This handmade piece reflects the artisan's dedication to quality and traditional craftsmanship.`
+                };
+                
+                const description = descriptions[category] || descriptions.other;
+                document.getElementById('productDescription').value = description;
+                
+                btn.textContent = originalText;
+                btn.disabled = false;
+                
+                showNotification('AI description generated successfully!', 'success');
+            }, 2000);
+        }
+
+        function renderProductGrid() {
+            const grid = document.getElementById('productGrid');
+            
+            if (products.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-12">
+                        <div class="text-6xl mb-4">📦</div>
+                        <h3 class="text-xl font-semibold mb-2">No products yet</h3>
+                        <p class="text-gray-600 mb-4">Start by adding your first product to the catalog</p>
+                        <button class="btn btn-primary" onclick="openProductModal()">Add Your First Product</button>
+                    </div>
+                `;
+                return;
+            }
+            
+            grid.innerHTML = products.map(product => `
+                <div class="product-card">
+                    <div class="product-image">
+                        ${getCategoryIcon(product.category)}
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">${product.name}</h3>
+                        <div class="product-price">₹${product.price.toLocaleString()}</div>
+                        <p class="product-description">${product.description.substring(0, 100)}...</p>
+                        ${product.story ? `<p class="text-sm text-gray-500 italic">"${product.story.substring(0, 80)}..."</p>` : ''}
+                        <div class="product-actions">
+                            <button class="btn btn-secondary" onclick="openProductModal('${product.id}')">Edit</button>
+                            <button class="btn btn-accent" onclick="deleteProduct('${product.id}')">Delete</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getCategoryIcon(category) {
+            const icons = {
+                pottery: '🏺',
+                textiles: '🧵',
+                jewelry: '💍',
+                woodwork: '🪵',
+                metalwork: '⚒️',
+                other: '🎨'
+            };
+            return icons[category] || icons.other;
+        }
+
+        function deleteProduct(productId) {
+            if (confirm('Are you sure you want to delete this product?')) {
+                products = products.filter(p => p.id !== productId);
+                localStorage.setItem('products', JSON.stringify(products));
+                renderProductGrid();
+                loadDashboardData();
+                showNotification('Product deleted successfully!', 'success');
+            }
+        }
+
+        function exportCatalog(format) {
+            if (products.length === 0) {
+                showNotification('No products to export', 'warning');
+                return;
+            }
+            
+            const timestamp = new Date().toISOString().split('T')[0];
+            
+            if (format === 'json') {
+                const dataStr = JSON.stringify(products, null, 2);
+                downloadFile(dataStr, `catalog-${timestamp}.json`, 'application/json');
+            } else if (format === 'csv') {
+                const headers = ['Name', 'Category', 'Price', 'Description', 'Story', 'Created At'];
+                const csvContent = [
+                    headers.join(','),
+                    ...products.map(product => [
+                        `"${product.name}"`,
+                        `"${product.category}"`,
+                        product.price,
+                        `"${product.description.replace(/"/g, '""')}"`,
+                        `"${(product.story || '').replace(/"/g, '""')}"`,
+                        `"${product.createdAt}"`
+                    ].join(','))
+                ].join('\n');
+                
+                downloadFile(csvContent, `catalog-${timestamp}.csv`, 'text/csv');
+            }
+            
+            showNotification(`Catalog exported as ${format.toUpperCase()}!`, 'success');
+        }
+
+        function downloadFile(content, filename, contentType) {
+            const blob = new Blob([content], { type: contentType });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        function loadDashboardData() {
+            // Update stats
+            document.getElementById('totalProducts').textContent = products.length;
+            document.getElementById('totalViews').textContent = Math.floor(Math.random() * 1000) + 500;
+            document.getElementById('totalSales').textContent = '₹' + (Math.floor(Math.random() * 50000) + 10000).toLocaleString();
+            document.getElementById('avgRating').textContent = (4.2 + Math.random() * 0.7).toFixed(1);
+            
+            // Update recent activity
+            const activityContainer = document.getElementById('recentActivity');
+            if (products.length > 0) {
+                const recentProducts = products.slice(-3);
+                activityContainer.innerHTML = recentProducts.map(product => `
+                    <div class="flex items-center gap-3 p-2 border-b border-gray-100 last:border-b-0">
+                        <div class="text-2xl">${getCategoryIcon(product.category)}</div>
+                        <div class="flex-1">
+                            <div class="font-medium">${product.name}</div>
+                            <div class="text-sm text-gray-500">Added ${new Date(product.createdAt).toLocaleDateString()}</div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function initializeCharts() {
+            // Sales trend chart
+            const salesCtx = document.getElementById('salesChart');
+            if (salesCtx) {
+                new Chart(salesCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                        datasets: [{
+                            label: 'Sales',
+                            data: [12, 19, 3, 5, 2, 3],
+                            borderColor: 'rgb(59, 130, 246)',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // Category breakdown chart
+            const categoryCtx = document.getElementById('categoryChart');
+            if (categoryCtx) {
+                new Chart(categoryCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Pottery', 'Textiles', 'Jewelry', 'Woodwork', 'Other'],
+                        datasets: [{
+                            data: [30, 25, 20, 15, 10],
+                            backgroundColor: [
+                                'rgb(59, 130, 246)',
+                                'rgb(249, 115, 22)',
+                                'rgb(16, 185, 129)',
+                                'rgb(245, 101, 101)',
+                                'rgb(139, 92, 246)'
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // Revenue chart
+            const revenueCtx = document.getElementById('revenueChart');
+            if (revenueCtx) {
+                new Chart(revenueCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                        datasets: [{
+                            label: 'Revenue (₹)',
+                            data: [15000, 23000, 18000, 25000, 22000, 28000],
+                            backgroundColor: 'rgba(16, 185, 129, 0.8)',
+                            borderColor: 'rgb(16, 185, 129)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function updateCharts() {
+            // Update top products list
+            const topProductsList = document.getElementById('topProductsList');
+            if (topProductsList && products.length > 0) {
+                const sortedProducts = [...products].sort((a, b) => b.price - a.price).slice(0, 5);
+                topProductsList.innerHTML = sortedProducts.map((product, index) => `
+                    <div class="flex items-center gap-3 p-3 border-b border-gray-100 last:border-b-0">
+                        <div class="w-8 h-8 bg-primary-100 rounded-full flex items-center justify-center text-primary-600 font-bold">
+                            ${index + 1}
+                        </div>
+                        <div class="flex-1">
+                            <div class="font-medium">${product.name}</div>
+                            <div class="text-sm text-gray-500">₹${product.price.toLocaleString()}</div>
+                        </div>
+                        <div class="text-2xl">${getCategoryIcon(product.category)}</div>
+                    </div>
+                `).join('');
+            } else if (topProductsList) {
+                topProductsList.innerHTML = '<p class="text-gray-500 text-center py-4">No products available</p>';
+            }
+        }
+
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOutRight 0.3s ease-out forwards';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+
+        // Add CSS animation for slide out
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideOutRight {
+                from {
+                    opacity: 1;
+                    transform: translateX(0);
+                }
+                to {
+                    opacity: 0;
+                    transform: translateX(100%);
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
